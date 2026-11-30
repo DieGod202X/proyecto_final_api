@@ -1,11 +1,10 @@
 package com.proyecto.proyecto_final_api.config;
 
-import com.proyecto.proyecto_final_api.model.Category;
-import com.proyecto.proyecto_final_api.model.Resource;
+import com.proyecto.proyecto_final_api.model.Consola;
+import com.proyecto.proyecto_final_api.model.Juego;
 import com.proyecto.proyecto_final_api.model.Role;
 import com.proyecto.proyecto_final_api.model.User;
-import com.proyecto.proyecto_final_api.repository.CategoryRepository;
-import com.proyecto.proyecto_final_api.repository.ResourceRepository;
+import com.proyecto.proyecto_final_api.repository.ConsolaRepository;
 import com.proyecto.proyecto_final_api.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,66 +18,56 @@ import org.springframework.stereotype.Component;
 public class DataInitializer implements CommandLineRunner {
 
     private final UserRepository userRepository;
-    private final CategoryRepository categoryRepository;
-    private final ResourceRepository resourceRepository;
+    private final ConsolaRepository consolaRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Override
     public void run(String... args) {
-        if (!userRepository.existsByEmail("admin@proyecto.com")) {
+        if (!userRepository.existsByEmail("admin@tienda.com")) {
             User admin = User.builder()
-                    .name("Administrador General")
-                    .email("admin@proyecto.com")
-                    .password(passwordEncoder.encode("Admin123!"))
+                    .name("Diego Admin")
+                    .email("admin@tienda.com")
+                    .password(passwordEncoder.encode("Password123!"))
                     .role(Role.ADMIN)
                     .build();
             userRepository.save(admin);
-            log.info("Usuario ADMIN de prueba creado: admin@proyecto.com / Admin123!");
+            log.info("Usuario ADMIN creado: admin@tienda.com / Password123!");
         }
 
-        if (!userRepository.existsByEmail("user@proyecto.com")) {
+        if (!userRepository.existsByEmail("user@tienda.com")) {
             User user = User.builder()
-                    .name("Usuario Estándar")
-                    .email("user@proyecto.com")
+                    .name("Usuario Tienda")
+                    .email("user@tienda.com")
                     .password(passwordEncoder.encode("User123!"))
                     .role(Role.USER)
                     .build();
             userRepository.save(user);
-            log.info("Usuario USER de prueba creado: user@proyecto.com / User123!");
+            log.info("Usuario USER creado: user@tienda.com / User123!");
         }
 
-        if (categoryRepository.count() == 0) {
-            Category backend = Category.builder()
-                    .name("Backend & Seguridad")
-                    .description("Arquitectura de APIs REST, Spring Boot, JWT y control de acceso RBAC")
+        if (consolaRepository.count() == 0) {
+            Consola ps5 = Consola.builder()
+                    .nombre("PlayStation 5")
+                    .fabricante("Sony")
+                    .anioLanzamiento(2020)
                     .build();
-            backend = categoryRepository.save(backend);
 
-            Category baseDatos = Category.builder()
-                    .name("Bases de Datos")
-                    .description("Modelado relacional, PostgreSQL, JPA e Hibernate")
-                    .build();
-            baseDatos = categoryRepository.save(baseDatos);
-
-            resourceRepository.save(Resource.builder()
-                    .title("Documentación Oficial de Spring Security")
-                    .description("Guía de referencia para autenticación stateless con JWT y filtros personalizados")
-                    .url("https://docs.spring.io/spring-security/reference/")
-                    .type("DOCUMENTACION")
-                    .active(true)
-                    .category(backend)
+            ps5.addJuego(Juego.builder()
+                    .titulo("God of War Ragnarök")
+                    .genero("Acción-Aventura")
+                    .precio(1399.00)
+                    .stock(15)
                     .build());
 
-            resourceRepository.save(Resource.builder()
-                    .title("Manual de PostgreSQL 16")
-                    .description("Referencia de consultas SQL, índices, claves foráneas y transacciones")
-                    .url("https://www.postgresql.org/docs/")
-                    .type("DOCUMENTACION")
-                    .active(true)
-                    .category(baseDatos)
+            ps5.addJuego(Juego.builder()
+                    .titulo("Marvel's Spider-Man 2")
+                    .genero("Acción")
+                    .precio(1499.00)
+                    .stock(10)
                     .build());
 
-            log.info("Categorías y recursos iniciales cargados correctamente.");
+            consolaRepository.save(ps5);
+            log.info("Catálogo inicial de consolas y juegos registrado en cascada.");
         }
     }
 }
