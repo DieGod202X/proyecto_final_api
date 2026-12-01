@@ -1,59 +1,29 @@
-# Proyecto Final - API REST Tienda de Videojuegos (Consolas y Juegos)
+# Video Game Store API — Consoles & Games (Evaluation 3)
 
-API RESTful construida con **Java 17 + Spring Boot 3 + Spring Security + PostgreSQL + OpenAPI/Swagger**, que implementa **persistencia Maestro-Detalle en cascada (`CascadeType.ALL`)** para **Consolas y Juegos**, autenticación **stateless con JWT**, encriptación **BCrypt**, control de roles (**`ADMIN`** y **`USER`**) y manejo global de errores anti-500 (**`GlobalExceptionHandler`**).
+RESTful API built with **Java**, **Spring Boot**, **Spring Security (JWT)**, **Spring Data JPA (PostgreSQL)**, and **OpenAPI / Swagger UI**.
 
----
+## Features
+- **Stateless JWT Authentication & RBAC:** Role-based access control (`ADMIN` and `USER`) with custom `401 Unauthorized` and `403 Forbidden` JSON responses.
+- **Master-Detail Persistence:** Creating or updating a `Consola` automatically persists its nested list of `Juego` records via `CascadeType.ALL`.
+- **Semantic OpenAPI Documentation:** Interactive Swagger UI at `/swagger-ui.html` with `@SecurityScheme`, `@Operation`, `@ApiResponse`, `@Parameter`, and nested JSON `@ExampleObject` payloads.
+- **Global Exception Handling:** Centralized `@RestControllerAdvice` preventing HTTP `500` errors on invalid primitive types, validation failures, missing entities, or referential integrity conflicts.
 
-## 1. Arquitectura en 8 Capas (Paquetes)
+## Prerequisites
+- Java 17+ (JDK 21 / 27)
+- Maven 3.9+
+- PostgreSQL running on `localhost:5432` (database `api_segura_db`)
 
-```text
-com.proyecto.proyecto_final_api
-├── config/       # ApplicationConfig, DataInitializer
-├── security/     # SecurityConfig, JwtService, JwtAuthenticationFilter
-├── model/        # User, Role (USER, ADMIN), Consola (Maestro), Juego (Detalle)
-├── repository/   # UserRepository, ConsolaRepository, JuegoRepository
-├── dto/          # RegisterRequest, LoginRequest, AuthResponse, ConsolaRequest/Response, JuegoDetailRequest, JuegoRequest/Response
-├── service/      # AuthService, ConsolaService, JuegoService
-├── controller/   # AuthController, ConsolaController, JuegoController
-└── exception/    # GlobalExceptionHandler
-```
-
----
-
-## 2. Ejecución y Documentación Oficial (Swagger UI)
-
-1. Asegúrate de tener **PostgreSQL** corriendo en `localhost:5432` con la base de datos `api_segura_db`.
-2. Ejecuta la aplicación:
+## Getting Started
+1. Configure your database credentials in `src/main/resources/application.properties`.
+2. Run the application from IntelliJ IDEA or via terminal:
    ```bash
    ./mvnw spring-boot:run
    ```
-3. Abre Swagger UI en la ruta oficial:
-   - **[http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)**
+3. Open Swagger UI in your browser:
+   `http://localhost:8080/swagger-ui.html`
 
----
-
-## 3. Credenciales de Prueba
-
-| Rol | Email | Contraseña | Permisos |
-| :--- | :--- | :--- | :--- |
-| **`ADMIN`** | `admin@tienda.com` | `Password123!` | Acceso total: crear, actualizar y eliminar Consolas (con juegos en cascada) y Juegos. |
-| **`USER`** | `user@tienda.com` | `User123!` | Consultar consolas y juegos, registrar/actualizar juegos individuales. No puede crear/editar/eliminar consolas ni eliminar juegos (`403 Forbidden`). |
-
----
-
-## 4. Endpoints Principales
-
-| Método | Endpoint | Descripción | Rol Requerido |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/v1/auth/register` | Registrar usuario (ADMIN / USER) | Público |
-| `POST` | `/api/v1/auth/login` | Iniciar sesión y obtener Bearer Token JWT | Público |
-| `GET` | `/api/v1/consolas` | Listar todas las consolas con sus juegos | `USER`, `ADMIN` |
-| `GET` | `/api/v1/consolas/{id}` | Obtener consola por ID y sus juegos | `USER`, `ADMIN` |
-| `POST` | `/api/v1/consolas` | Crear consola con lista anidada de juegos (Cascade) | Solo `ADMIN` |
-| `PUT` | `/api/v1/consolas/{id}` | Actualizar consola y sincronizar lista de juegos | Solo `ADMIN` |
-| `DELETE` | `/api/v1/consolas/{id}` | Eliminar consola y sus juegos en cascada | Solo `ADMIN` |
-| `GET` | `/api/v1/juegos` | Listar videojuegos (opcional `?consolaId=1`) | `USER`, `ADMIN` |
-| `GET` | `/api/v1/juegos/{id}` | Obtener videojuego por ID | `USER`, `ADMIN` |
-| `POST` | `/api/v1/juegos` | Registrar nuevo videojuego en una consola | `USER`, `ADMIN` |
-| `PUT` | `/api/v1/juegos/{id}` | Actualizar videojuego existente | `USER`, `ADMIN` |
-| `DELETE` | `/api/v1/juegos/{id}` | Eliminar videojuego por ID | Solo `ADMIN` |
+## Test Flow
+1. Register an `ADMIN` user via `POST /api/v1/auth/register`.
+2. Obtain the JWT token via `POST /api/v1/auth/login`.
+3. Click **Authorize** in Swagger UI and paste the token.
+4. Execute `POST /api/v1/consolas` with nested games to verify cascade persistence.
